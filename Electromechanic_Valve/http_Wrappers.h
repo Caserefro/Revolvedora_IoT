@@ -71,30 +71,33 @@ void ServerHandler() {
     deserializeJson(JsonPackageReceived, body);
     if (JsonPackageReceived["Operation"] == OP_VALVE_SETPOINT_CONTROL) {
       SetPoint = JsonPackageReceived["SetPoint"];
+      MoveValve(SetPoint);
       Serial.println(SetPoint);
+      
     }
   } else {
     server.send(400, "plain", "No body received");
   }
 }
 
-void Package_OP_DEVICE_SYNC(JsonDocument &JsonPackagetoSend, String &PackagetoSend, int ID_DEVICE, String &DEVICE_TYPE, String &TAG, String &DEVICE_DESCRIPTION) {  //Client used for request that dont add any special parameters.
+void Package_OP_DEVICE_SYNC(JsonDocument &JsonPackagetoSend, String &PackagetoSend, int ID_DEVICE, String &DEVICE_TYPE, String &TAG, String &PLACE, String &DEVICE_DESCRIPTION) {  //Client used for request that dont add any special parameters.
   JsonPackagetoSend["Operation"] = OP_DEVICE_SYNC;
   JsonPackagetoSend["ID"] = ID_DEVICE;
   JsonPackagetoSend["IP"] = WiFi.localIP();
   JsonPackagetoSend["Type"] = DEVICE_TYPE;
   JsonPackagetoSend["Tag"] = TAG;
-  JsonPackagetoSend["DEVICE_DESCRIPTION"] = DEVICE_DESCRIPTION;
+  JsonPackagetoSend["Place"] = PLACE;
+  JsonPackagetoSend["Description"] = DEVICE_DESCRIPTION;
   serializeJson(JsonPackagetoSend, PackagetoSend);
   Serial.println("PackagetoSend");
   Serial.println(PackagetoSend);
 }
 
-void OP_DEVICE_SYNC_Wrapper (int ID_DEVICE, String &DEVICE_TYPE, String &TAG, String &DEVICE_DESCRIPTION) {
+void OP_DEVICE_SYNC_Wrapper(int ID_DEVICE, String &DEVICE_TYPE, String &TAG, String &PLACE, String &DEVICE_DESCRIPTION) {
   String response = "";
   String Package = "";
   JsonDocument doc;
-  Package_OP_DEVICE_SYNC(doc, Package, ID_DEVICE, DEVICE_TYPE, TAG, DEVICE_DESCRIPTION);
+  Package_OP_DEVICE_SYNC(doc, Package, ID_DEVICE, DEVICE_TYPE, TAG, PLACE, DEVICE_DESCRIPTION);
   if (!postData(ServerAdr + "/", Package, response)) {
     response = "error posting data";
     return;
@@ -103,8 +106,10 @@ void OP_DEVICE_SYNC_Wrapper (int ID_DEVICE, String &DEVICE_TYPE, String &TAG, St
   return;
 }
 
+
 void Package_OP_SENSOR_DATA(JsonDocument &JsonPackagetoSend, String &PackagetoSend) {  //Client used for request that dont add any special parameters.
   JsonPackagetoSend["Operation"] = OP_SENSOR_DATA;
+  JsonPackagetoSend["ID"] = ID_DEVICE2;
   JsonPackagetoSend["Flow"] = SensorData.Flow;
   JsonPackagetoSend["AngleofValve"] = SensorData.AngleofValve;
   JsonPackagetoSend["ValveOpeningPercentage"] = SensorData.ValveOpeningPercentage;
@@ -118,7 +123,7 @@ void OP_SENSOR_DATA_Wrapper() {
   String Package = "";
   JsonDocument doc;
   Package_OP_SENSOR_DATA(doc, Package);  //change this one for the one pointed in the
-  if (!postData(ServerAdr+"/", Package, response)) {
+  if (!postData(ServerAdr + "/", Package, response)) {
     response = "error posting data";
     return;
   }
@@ -127,4 +132,7 @@ void OP_SENSOR_DATA_Wrapper() {
 }
 
 
+
+
 #endif
+
