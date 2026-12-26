@@ -1,4 +1,8 @@
-
-Electromechanic_Valve/Credentials.h
-Mixer/Credentials.h
-Revolvedora_IoT(Deprecated)/
+﻿*Credentials.h
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+.idea/
+.vscode/
